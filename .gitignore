@@ -6,5 +6,4 @@ __pycache__/
 .env
 *.egg-info/
 report/*.tmp
-report/*.pdf
-report/*.docx
+report/
