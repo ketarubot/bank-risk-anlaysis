@@ -36,7 +36,7 @@ def main():
             inert = KMeans(k, n_init=20, random_state=42).fit(X).inertia_
             rows.append({"scaling": kind, "k": k, "seed_ari_mean": np.mean(aris), "seed_ari_min": np.min(aris), "inertia": inert})
     st = pd.DataFrame(rows)
-    st.to_csv(OUT / "seed_stability.csv", index=False, encoding="utf-8")
+    st.round(6).to_csv(OUT / "seed_stability.csv", index=False, encoding="utf-8")  # 부동소수점 끝자리 차이로 재현 비교가 깨지지 않게 반올림
 
     fig, ax = plt.subplots(1, 4, figsize=(15, 3.4))
     for kind, c in (("raw", "#3b6ea8"), ("std", "#c8553d")):
