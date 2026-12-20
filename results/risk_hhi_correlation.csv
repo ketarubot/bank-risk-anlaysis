@@ -1,0 +1,4 @@
+metric,n_banks,spearman_bank_mean,p_value,ci_low,ci_high,partial_spearman_control_size,quarterly_rho_median,quarterly_rho_min,quarterly_rho_max
+overdue,78,0.2365,0.0371,0.0159,0.4472,0.1402,0.1711,0.0762,0.361
+npl,78,0.343,0.0021,0.1325,0.5237,0.2471,0.2256,0.0843,0.3898
+bis,78,0.0256,0.8241,-0.2063,0.2517,-0.0641,0.0221,-0.0434,0.2201

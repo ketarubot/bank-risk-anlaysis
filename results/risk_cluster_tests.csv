@@ -1,0 +1,4 @@
+metric,kruskal_H,p_value,epsilon_sq,n_banks_c0,median_c0,n_banks_c1,median_c1,n_banks_c2,median_c2
+overdue,5.8788,0.0529,0.0517,46,8.55,17,7.0,15,7.5
+npl,3.0755,0.2149,0.0143,46,10.175,17,8.85,15,10.35
+bis,7.701,0.0213,0.076,46,15.725,17,14.7,15,13.9
