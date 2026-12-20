@@ -1,0 +1,37 @@
+{
+  "run_at": "2026-12-21T00:56:54",
+  "git_head": "7ba6a199dcb89aa8eed6d913185bc55a21d772cc",
+  "test_files_sha256": {
+    "20260331": "7cb68ad255a0ab92d3cf8471f3cbe6203190914b983bbdd0bcb7edd42fd8c508",
+    "20260630": "689a96bb4a2f130f46d4ad274d6109ace506089677e282410392c5bfcf2a9a3c"
+  },
+  "n_rows": 156,
+  "n_banks": 78,
+  "valid_silhouette_std": 0.3689,
+  "test_silhouette_std": 0.3849,
+  "valid_silhouette_raw": 0.4311,
+  "test_silhouette_raw": 0.4537,
+  "test_davies_bouldin_std": 0.9121,
+  "test_same_as_train_modal": 0.8974,
+  "valid_same_as_train_modal": 0.891,
+  "test_cluster_rows": {
+    "기업대출 중심형": 92,
+    "가계신용 병행형": 32,
+    "가계담보 병행형": 32
+  },
+  "train_cluster_share": {
+    "기업대출 중심형": 0.577,
+    "가계신용 병행형": 0.226,
+    "가계담보 병행형": 0.197
+  },
+  "test_cluster_share": {
+    "기업대출 중심형": 0.59,
+    "가계신용 병행형": 0.205,
+    "가계담보 병행형": 0.205
+  },
+  "test_spearman_hhi": {
+    "overdue": 0.178,
+    "npl": 0.249,
+    "bis": -0.036
+  }
+}
