@@ -66,7 +66,7 @@ def run_copy(label, drop_test):
 def compare(dst):
     diffs, n = [], 0
     for fn in sorted(os.listdir(os.path.join(ROOT, "results"))):
-        if not fn.endswith(".csv") or fn in EXCLUDE:
+        if not fn.endswith(".csv") or fn in EXCLUDE or fn.startswith("test_"):  # test_* 는 run_test.py 산출물
             continue
         n += 1
         other = os.path.join(dst, "results", fn)
