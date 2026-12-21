@@ -52,7 +52,7 @@ def build_blocks():
     add = B.append
 
     add(("title", "국내 저축은행의 대출 포트폴리오 유형 군집 분석"))
-    add(("sub", "학번 · 이름: 2204 김태훈   |   제출일: ____________   |   GitHub 저장소: ______________________ (푸시 후 기입)"))
+    add(("sub", "학번 · 이름: 2204 김태훈   |   제출일: 2026-12-21   |   GitHub 저장소: https://github.com/ketarubot/bank-risk-anlaysis"))
 
     add(("h1", "요약"))
     add(("bullets", [
