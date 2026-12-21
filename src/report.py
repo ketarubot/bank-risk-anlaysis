@@ -101,11 +101,12 @@ def build_blocks():
         r = algo_best.loc[a]
         rows.append([str(int(r["rank"])), f"{r.scaling} + {a} k={int(r.k)}, GMM 최고", f2(r.valid_sil_raw), f2(r.valid_sil_own), str(int(r.min_cluster_train)), f2(r.stability_ari, 2)])
     add(("table", ["순위", "63개 중 설정", "Valid 공통 실루엣", "Valid 자기 공간 실루엣", "최소 군집 행 수", "재표본 ARI"], rows, [8, 34, 16, 18, 12, 12]))
+    add(("img", RES / "scoreboard_bar.png", 12, f"그림 3. 설정별 Valid 공통 실루엣 순위. 표준화 K-Means k=3이 {f2(sb.iloc[0].valid_sil_raw)}로 1위이고, 회색 막대인 GMM 최고는 {f2(algo_best.loc['gmm','valid_sil_raw'])}입니다."))
     add(("p", f"예상은 실험 전에 ai_log.md에 적었습니다. ①(같은 k에서 표준화가 가장 높다)은 절반만 맞았습니다. 각자의 공간에서 잰 k=5 값은 표준화 {f2(sc5.loc['std','valid_sil_own'])}가 가장 높았지만, 같은 공간에서 잰 k=3 값은 원비중 {f2(sc3.loc['raw','valid_sil_raw'])}와 표준화 {f2(sc3.loc['std','valid_sil_raw'])}이 사실상 같았습니다. 비중은 이미 0~1 범위라 표준화 효과가 작았습니다. CLR(비중을 로그비율로 바꾼 값)은 자기 공간 실루엣이 {f2(sc3.loc['clr','valid_sil_own'])}로 높게 나오지만 원비중 공간에서는 {f2(sc3.loc['clr','valid_sil_raw'])}로 낮아, 비중 차이로 본 거리와는 다르게 군집이 갈렸습니다."))
     add(("p", f"②(GMM이 가장 높다)는 틀렸습니다. GMM 최고 {f2(algo_best.loc['gmm','valid_sil_raw'])}은 K-Means {f2(algo_best.loc['kmeans','valid_sil_raw'])}, Ward {f2(algo_best.loc['ward','valid_sil_raw'])}보다 크게 낮았습니다. 이유는 확인하지 못했습니다(검증 필요). 비중이 0이나 1 근처에 몰려 가우시안 가정에 맞지 않거나, 한 은행의 10분기가 만드는 작은 덩어리를 따로 잡으려 했을 수 있습니다."))
 
     add(("h1", "4. 평가"))
-    add(("img", RES / "k_selection.png", 17, f"그림 3. k 선택. 실루엣은 Train·Valid 모두 k=3에서 최고({f2(sb[(sb.scaling=='std')&(sb.algo=='kmeans')&(sb.k==3)].train_sil_raw.iloc[0])}/{f2(best.valid_sil_raw)})이고 k=4에서 떨어지며, k≥5는 최소 군집이 10~22행으로 작아집니다."))
+    add(("img", RES / "k_selection.png", 17, f"그림 4. k 선택. 실루엣은 Train·Valid 모두 k=3에서 최고({f2(sb[(sb.scaling=='std')&(sb.algo=='kmeans')&(sb.k==3)].train_sil_raw.iloc[0])}/{f2(best.valid_sil_raw)})이고 k=4에서 떨어지며, k≥5는 최소 군집이 10~22행으로 작아집니다."))
     add(("p", f"k 선택: 예상 ③(Train 실루엣 최고 k가 6 이상)은 틀렸습니다. k=3이 실루엣 1위이고 재표본 ARI는 {f2(best.stability_ari,2)}, 최소 군집은 {int(best.min_cluster_train)}행입니다. k=5에서는 한 군집이 대아 1곳의 10분기(10행)여서 유형이라기보다 이상치 한 곳에 가깝습니다. random_state만 바꿔 n_init=1로 학습하면 표준화 k=3의 ARI는 평균 {f2(k3.loc['std','seed_ari_mean'],2)}(최소 {f2(k3.loc['std','seed_ari_min'],2)})으로 흔들리지만, n_init=20으로 학습하면 안정적입니다. 최종 모델은 n_init=20, random_state=42로 고정했습니다."))
     add(("p", f"Test 결과(한 번): 표준화 공간 실루엣 {f2(te['test_silhouette_std'])}로 Valid {f2(te['valid_silhouette_std'])}보다 {te['test_silhouette_std']-te['valid_silhouette_std']:+.3f}, 원비중 공간 {f2(te['test_silhouette_raw'])}로 Valid {f2(te['valid_silhouette_raw'])}보다 {te['test_silhouette_raw']-te['valid_silhouette_raw']:+.3f}입니다. 0.05 이상 떨어질 것이라는 예상은 틀렸고 오히려 올랐습니다. Test 행의 {te['test_same_as_train_modal']*100:.1f}%가 그 은행의 Train 최빈 군집에 배정됐고 Valid는 {te['valid_same_as_train_modal']*100:.1f}%였으며, 군집 비율도 Train과 비슷합니다. Train 기간에 군집이 바뀐 은행은 {int(ts.banks_switching_in_train)}/{int(ts.n_banks)}곳입니다."))
     rows = []
@@ -113,6 +114,8 @@ def build_blocks():
         a, v = ptr.loc[int(c)], pva.loc[int(c)]
         rows.append([f"{names[c]}", f"{int(a.rows)}행, {int(a.banks)}곳", f"{a.mean_corp:.2f} / {a.mean_hh_secured:.2f} / {a.mean_hh_credit:.2f} / {a.mean_other:.2f}", f"{a.hhi_median:.2f}, 사분위 {a.hhi_q1:.2f}~{a.hhi_q3:.2f}", f"{a.assets_median/10000:.1f}조", f"{int(v.rows)} / {int(tp.set_index('cluster').loc[int(c),'rows'])}"])
     add(("table", ["군집 이름", "Train 행과 은행 수", "평균 비중: 기업/가계담보/가계신용/기타", "HHI 중앙값과 사분위", "총자산 중앙값", "Valid / Test 행"], rows, [15, 14, 31, 17, 11, 12]))
+    pev = pd.read_csv(RES / "pca_explained_variance.csv").explained_variance_ratio
+    add(("img", RES / "cluster_scatter_pca.png", 11, f"그림 5. 군집 산점도. 표준화한 비중 4개를 Train에서 학습한 PCA 2차원으로 줄인 것으로, 두 축이 분산의 {pev.sum()*100:.0f}%를 설명합니다. 기업대출 중심형은 오른쪽에 모여 있고 두 병행형은 왼쪽 위아래로 갈리며, 왼쪽 끝의 떨어진 점은 대아입니다. Valid 점(빈 원)도 같은 영역에 놓입니다."))
     add(("p", f"이름은 군집 중심을 본 뒤 붙였습니다. 기업대출 중심형은 기업 비중이 {ptr.loc[0,'mean_corp']:.2f}이고 HHI가 가장 높습니다. 가계신용 병행형은 가계신용이 {ptr.loc[1,'mean_hh_credit']:.2f}이며 총자산 중앙값이 약 {ptr.loc[1,'assets_median']/10000:.1f}조로 세 군집 중 가장 큽니다. 가계담보 병행형은 가계담보가 {ptr.loc[2,'mean_hh_secured']:.2f}입니다. 안정성은 은행 80% 재표본 ARI {f2(best.stability_ari,2)}이고, Valid 행의 {ts.valid_same_as_train_modal*100:.0f}%가 그 은행의 Train 최빈 군집과 같습니다."))
     rows = []
     for m, lab in (("overdue", "연체율 %"), ("npl", "고정이하여신비율 %"), ("bis", "BIS 자기자본비율 %")):
