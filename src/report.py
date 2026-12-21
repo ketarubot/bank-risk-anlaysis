@@ -61,11 +61,11 @@ def build_blocks():
 
     add(("h1", "요약"))
     add(("bullets", [
-        "질문: 저축은행 78곳을 대출 구성(기업·가계담보·가계신용·기타 비중)으로 나누면 몇 가지 유형이 되고, 유형별 건전성 지표는 어떻게 다른가?",
+        "질문: 저축은행 78곳을 대출 구성, 즉 기업·가계담보·가계신용·기타 비중으로 나누면 몇 가지 유형이 되고, 유형별 건전성 지표는 어떻게 다른가?",
         f"데이터: 예금보험공사 분기 경영지표 14개 분기, 은행-분기 {len(feat):,}행. 시간 순으로 Train {ntr} / Valid {nva} / Test {nte}행.",
-        f"최종 모델: 표준화 + K-Means, k=3. Valid 실루엣 {f2(te['valid_silhouette_std'])}(원비중 공간 {f2(te['valid_silhouette_raw'])}), Test {f2(te['test_silhouette_std'])}({f2(te['test_silhouette_raw'])}). 은행 80% 재표본 안정성 ARI {f2(best.stability_ari,2)}.",
-        f"유형: {names['0']} {te['test_cluster_share'][names['0']]*100:.0f}%, {names['1']} {te['test_cluster_share'][names['1']]*100:.0f}%, {names['2']} {te['test_cluster_share'][names['2']]*100:.0f}%(Test 행 기준). HHI와 고정이하여신비율의 Spearman {corr('npl')}, 연체율 {corr('overdue')}, BIS {rc.loc['bis','spearman_bank_mean']:+.2f}. 탐색 결과이며 인과는 아닙니다.",
-        "제안: 한 분기의 유형이 아니라 여러 분기의 최빈 유형으로 은행을 배정하고, 그 유형 안에서 지표를 비교해 두드러진 은행만 조사 후보로 삼습니다(위험 판정 아님).",
+        f"최종 모델: 표준화 + K-Means, k=3. Valid 실루엣 {f2(te['valid_silhouette_std'])}(원비중 공간에서는 {f2(te['valid_silhouette_raw'])}), Test 실루엣 {f2(te['test_silhouette_std'])}(같은 공간 {f2(te['test_silhouette_raw'])})입니다. 은행 80% 재표본 안정성 ARI {f2(best.stability_ari,2)}.",
+        f"유형: {names['0']} {te['test_cluster_share'][names['0']]*100:.0f}%, {names['1']} {te['test_cluster_share'][names['1']]*100:.0f}%, {names['2']} {te['test_cluster_share'][names['2']]*100:.0f}%입니다(Test 행 기준). HHI와의 Spearman 상관은 고정이하여신비율 {rc.loc['npl','spearman_bank_mean']:+.2f}, 연체율 {rc.loc['overdue','spearman_bank_mean']:+.2f}, BIS {rc.loc['bis','spearman_bank_mean']:+.2f}이고 앞의 둘은 95% 신뢰구간이 0보다 큽니다. 탐색 결과이며 인과는 아닙니다.",
+        "제안: 한 분기의 유형이 아니라 여러 분기의 최빈 유형으로 은행을 배정하고, 그 유형 안에서 지표를 비교해 두드러진 은행만 조사 후보로 삼습니다. 위험 판정은 하지 않습니다.",
     ]))
 
     add(("h1", "1. 문제 정의 (직접)"))
@@ -81,9 +81,9 @@ def build_blocks():
         ["정답(양성) 비율", "해당 없음(군집은 정답이 없음)"],
         ["Train / Valid / Test", f"시간 순 분할. Train 2023Q1~2025Q2 {ntr}행, Valid 2025Q3~Q4 {nva}행, Test 2026Q1~Q2 {nte}행. 같은 은행이 모든 분기에 나오므로 행 무작위 분할은 누수가 되어 쓰지 않음"],
     ], [28, 72]))
-    add(("p", f"주요 열: 기업·가계담보·가계신용·기타 대출 잔액(억원)에서 만든 비중 4개(군집 입력), 총자산(억원), 연체율·고정이하여신비율·BIS 자기자본비율(%, 군집 해석에만 사용). 파생 열: 대출 비중 = 각 유형 / 네 유형 합(원본에 전체 대출 열이 없어 네 유형 합을 분모로 함. 합은 총자산 대비 중앙값 {float(val['대출합계/총자산 중앙값'])*100:.0f}%, 최대 {float(val['대출합계/총자산 최대'])*100:.0f}%로 모든 은행·분기에서 100% 미만), HHI = 네 비중의 제곱합(0.25~1)."))
+    add(("p", f"주요 열: 기업·가계담보·가계신용·기타 대출 잔액(억원)에서 만든 비중 4개로 군집 입력입니다. 총자산(억원)과 연체율·고정이하여신비율·BIS 자기자본비율(%)은 군집 해석에만 썼습니다. 파생 열: 대출 비중은 각 유형을 네 유형 합으로 나눈 값입니다. 원본에 전체 대출 열이 없어 네 유형 합을 분모로 했고, 이 합은 총자산 대비 중앙값 {float(val['대출합계/총자산 중앙값'])*100:.0f}%, 최대 {float(val['대출합계/총자산 최대'])*100:.0f}%로 모든 은행·분기에서 100% 미만입니다. HHI는 네 비중의 제곱합이며 0.25에서 1 사이입니다."))
     add(("p", "결측·이상치: 핵심 열 결측은 0건입니다. 대원은 대출 네 항목이 14분기 모두 0이라 비중을 정의할 수 없어 제외했습니다. 대아는 대출이 13억원 안팎이라 비중이 거칠지만 포함하고 한계로 적었습니다. 2024Q2 파일은 36곳의 지역 값이 어긋나 있어(금액은 이어짐) 지역은 은행별 최빈값으로 대체했고 분석에는 쓰지 않았습니다. 열 이름이 분기마다 달라 표준 열 이름으로 맞췄습니다."))
-    add(("p", "누수 방지: 스케일러(평균·표준편차), 군집 모델, pseudocount 같은 기준값은 Train에서만 구하고 Valid·Test는 배정만 했습니다(tests/test_no_leakage.py로 확인). Test는 run_test.py로 한 번만 썼고, 건전성 지표는 군집 입력에 넣지 않았습니다. 데이터 품질 점검(결측·중복·합계 확인)은 Test 분기까지 14개 분기 전체를 읽었지만 모델 선택에는 쓰지 않았습니다."))
+    add(("p", "누수 방지: 스케일러가 쓰는 평균과 표준편차, 군집 모델, pseudocount 같은 기준값은 Train에서만 구하고 Valid·Test는 배정만 했으며, tests/test_no_leakage.py로 확인했습니다. Test는 run_test.py로 한 번만 썼고, 건전성 지표는 군집 입력에 넣지 않았습니다. 데이터 품질 점검은 결측, 중복, 합계를 확인하는 일인데 Test 분기까지 14개 분기 전체를 읽었지만 모델 선택에는 쓰지 않았습니다."))
     add(("img", RES / "eda_composition_2025Q4.png", 15.5, f"그림 1. 은행별 대출 구성(2025Q4). 기업대출 비중의 중앙값은 {corp_med:.2f}이고 대부분의 은행이 기업대출이 가장 크지만, 가계신용이나 가계담보가 0.35~0.4인 은행도 뚜렷이 있습니다."))
     add(("img", RES / "eda_hhi_by_quarter.png", 9.5, f"그림 2. 분기별 HHI 분포. 중앙값은 {hs.loc['2023Q1','median']:.3f}(2023Q1)에서 {hs.loc['2024Q2','median']:.3f}(2024Q2)으로 내려갔다가 {hs.loc['2025Q4','median']:.3f}(2025Q4)로 조금 올랐습니다. 2023년 초보다는 낮습니다."))
 
@@ -107,7 +107,7 @@ def build_blocks():
     add(("h1", "4. 평가"))
     add(("img", RES / "k_selection.png", 17, f"그림 3. k 선택. 실루엣은 Train·Valid 모두 k=3에서 최고({f2(sb[(sb.scaling=='std')&(sb.algo=='kmeans')&(sb.k==3)].train_sil_raw.iloc[0])}/{f2(best.valid_sil_raw)})이고 k=4에서 떨어지며, k≥5는 최소 군집이 10~22행으로 작아집니다."))
     add(("p", f"k 선택: 예상 ③(Train 실루엣 최고 k가 6 이상)은 틀렸습니다. k=3이 실루엣 1위이고 재표본 ARI는 {f2(best.stability_ari,2)}, 최소 군집은 {int(best.min_cluster_train)}행입니다. k=5에서는 한 군집이 대아 1곳의 10분기(10행)여서 유형이라기보다 이상치 한 곳에 가깝습니다. random_state만 바꿔 n_init=1로 학습하면 표준화 k=3의 ARI는 평균 {f2(k3.loc['std','seed_ari_mean'],2)}(최소 {f2(k3.loc['std','seed_ari_min'],2)})으로 흔들리지만, n_init=20으로 학습하면 안정적입니다. 최종 모델은 n_init=20, random_state=42로 고정했습니다."))
-    add(("p", f"Test 결과(한 번): 표준화 공간 실루엣 {f2(te['test_silhouette_std'])}로 Valid {f2(te['valid_silhouette_std'])}보다 {te['test_silhouette_std']-te['valid_silhouette_std']:+.3f}, 원비중 공간 {f2(te['test_silhouette_raw'])}로 Valid {f2(te['valid_silhouette_raw'])}보다 {te['test_silhouette_raw']-te['valid_silhouette_raw']:+.3f}. 예상(0.05 이상 하락)은 틀렸고 오히려 올랐습니다. Test 행의 {te['test_same_as_train_modal']*100:.1f}%가 그 은행의 Train 최빈 군집에 배정됐고(Valid {te['valid_same_as_train_modal']*100:.1f}%), 군집 비율도 Train과 비슷합니다. Train 기간에 군집이 바뀐 은행은 {int(ts.banks_switching_in_train)}/{int(ts.n_banks)}곳입니다."))
+    add(("p", f"Test 결과(한 번): 표준화 공간 실루엣 {f2(te['test_silhouette_std'])}로 Valid {f2(te['valid_silhouette_std'])}보다 {te['test_silhouette_std']-te['valid_silhouette_std']:+.3f}, 원비중 공간 {f2(te['test_silhouette_raw'])}로 Valid {f2(te['valid_silhouette_raw'])}보다 {te['test_silhouette_raw']-te['valid_silhouette_raw']:+.3f}입니다. 0.05 이상 떨어질 것이라는 예상은 틀렸고 오히려 올랐습니다. Test 행의 {te['test_same_as_train_modal']*100:.1f}%가 그 은행의 Train 최빈 군집에 배정됐고 Valid는 {te['valid_same_as_train_modal']*100:.1f}%였으며, 군집 비율도 Train과 비슷합니다. Train 기간에 군집이 바뀐 은행은 {int(ts.banks_switching_in_train)}/{int(ts.n_banks)}곳입니다."))
     rows = []
     for c in ("0", "1", "2"):
         a, v = ptr.loc[int(c)], pva.loc[int(c)]
@@ -119,14 +119,14 @@ def build_blocks():
         r = rt.loc[m]
         rows.append([lab, f"{r.median_c0:.2f}", f"{r.median_c1:.2f}", f"{r.median_c2:.2f}", f"{r.kruskal_H:.2f} (p={r.p_value:.3f}, ε²={r.epsilon_sq:.2f})", corr(m)])
     add(("table", [f"건전성 지표(은행별 중앙값, n={int(rt.loc['bis','n_banks_c0']+rt.loc['bis','n_banks_c1']+rt.loc['bis','n_banks_c2'])})", f"{names['0']}({int(rt.loc['bis','n_banks_c0'])}곳)", f"{names['1']}({int(rt.loc['bis','n_banks_c1'])}곳)", f"{names['2']}({int(rt.loc['bis','n_banks_c2'])}곳)", "군집 간 Kruskal-Wallis", "HHI와의 Spearman"], rows, [22, 13, 13, 13, 22, 17]))
-    add(("p", f"위험 특성(탐색): 군집 간 차이를 보는 Kruskal-Wallis 검정에서 BIS만 p={rt.loc['bis','p_value']:.3f}이고 연체율은 p={rt.loc['overdue','p_value']:.3f}, 고정이하여신비율은 p={rt.loc['npl','p_value']:.3f}입니다. 효과크기(ε², 차이의 크기)는 {rt.epsilon_sq.min():.2f}~{rt.epsilon_sq.max():.2f}로 작습니다. HHI와 고정이하여신비율, 연체율은 약한 양의 상관이고, 총자산의 영향을 뺀 상관(편상관)은 각각 {rc.loc['npl','partial_spearman_control_size']:.2f}, {rc.loc['overdue','partial_spearman_control_size']:.2f}로 줄어듭니다. 같은 은행이 분기마다 반복되므로 은행별 중앙값(n=78)과 은행 단위 부트스트랩(은행을 다시 뽑는 일을 반복해 흔들림을 재는 방법) 신뢰구간을 썼고, 세 지표를 함께 봤으므로 p값은 참고용입니다. 상관은 인과가 아니며, HHI가 높다는 이유로 위험 기관이라고 하지 않습니다."))
+    add(("p", f"위험 특성(탐색): 군집 간 차이를 보는 Kruskal-Wallis 검정에서 BIS만 p={rt.loc['bis','p_value']:.3f}이고 연체율은 p={rt.loc['overdue','p_value']:.3f}, 고정이하여신비율은 p={rt.loc['npl','p_value']:.3f}입니다. 효과크기 ε²는 군집 간 차이의 크기를 뜻하며 {rt.epsilon_sq.min():.2f}~{rt.epsilon_sq.max():.2f}로 작습니다. HHI와 고정이하여신비율, 연체율은 약한 양의 상관이고, 총자산의 영향을 뺀 편상관은 각각 {rc.loc['npl','partial_spearman_control_size']:.2f}, {rc.loc['overdue','partial_spearman_control_size']:.2f}로 줄어듭니다. 같은 은행이 분기마다 반복되므로 78곳의 은행별 중앙값과 은행 단위 부트스트랩 신뢰구간을 썼고, 부트스트랩은 은행을 다시 뽑는 일을 반복해 흔들림을 재는 방법입니다. 또한, 세 지표를 함께 봤으므로 p값은 참고용입니다. 상관은 인과가 아니며, HHI가 높다는 이유로 위험 기관이라고 하지 않습니다."))
 
     add(("h1", "5. 해석과 제안 (직접)"))
-    add(("p", f"모델이 본 것: 군집은 대출 비중 4개만으로 만들었습니다. 기업대출 중심형은 기업대출이 평균 {ptr.loc[0,'mean_corp']:.2f}를 차지하고, 총자산이 큰 은행으로는 {', '.join(ex[0])}가 있습니다. 가계신용 병행형은 기업대출이 절반 안팎이고 가계신용이 {ptr.loc[1,'mean_hh_credit']:.2f}으로 두 번째이며, 총자산이 큰 은행으로는 {', '.join(ex[1])}가 있습니다. 가계담보 병행형은 기업대출이 비슷하게 절반 안팎이고 가계담보가 {ptr.loc[2,'mean_hh_secured']:.2f}으로 두 번째이며, 총자산이 큰 은행으로는 {', '.join(ex[2])}가 있습니다(괄호는 Train·Valid 기간의 총자산 중앙값). 기업 중심과 가계 중심을 나누는 감독 현장의 직관과 같은 방향입니다. 사람 규칙 기준선은 따로 두지 않았습니다."))
+    add(("p", f"모델이 본 것: 군집은 대출 비중 4개만으로 만들었습니다. 기업대출 중심형은 기업대출이 평균 {ptr.loc[0,'mean_corp']:.2f}를 차지하고, 총자산이 큰 은행으로는 {', '.join(ex[0])}가 있습니다. 가계신용 병행형은 기업대출이 절반 안팎이고 가계신용이 {ptr.loc[1,'mean_hh_credit']:.2f}으로 두 번째이며, 총자산이 큰 은행으로는 {', '.join(ex[1])}가 있습니다. 가계담보 병행형은 기업대출이 비슷하게 절반 안팎이고 가계담보가 {ptr.loc[2,'mean_hh_secured']:.2f}으로 두 번째이며, 총자산이 큰 은행으로는 {', '.join(ex[2])}가 있습니다. 은행 옆 조 단위 숫자는 Train·Valid 기간의 총자산 중앙값입니다. 기업 중심과 가계 중심을 나누는 감독 현장의 직관과 같은 방향입니다. 사람 규칙 기준선은 따로 두지 않았습니다."))
     o = oc.iloc[0]
     ar = oc[oc.bank == "대아"]
     bis_med = rt.loc["bis", f"median_c{inv[o.cluster_name]}"]
-    add(("p", f"군집이 맞지 않는 사례 2건. ① 대아: 대출 합계가 12~13억원뿐이라 억원 단위 반올림 때문에 비중이 거칩니다(예: 2024Q2 HHI 0.86). {ar.cluster_name.mode().iloc[0]}에 배정되지만 유형의 대표로 보기 어렵습니다. 이상치 후보(LOF, 주변과 동떨어진 정도로 고른 것) {len(oc)}개 중 {len(ar)}개가 대아입니다. ② {o.bank}: {o.quarter}에 LOF 점수 {o.lof_score:.2f}로 가장 두드러졌습니다. {o.cluster_name}에 배정됐지만 BIS가 {o.bis:.1f}%로, 이 군집의 은행별 중앙값 {bis_med:.1f}%보다 {o.bis-bis_med:.0f}%p 높습니다. 총자산은 {int(o.assets):,}억원이라 규모와 일시적 변동도 함께 봐야 합니다. 이상치는 통계적으로 다르다는 뜻일 뿐 부실이나 감독상 문제를 뜻하지 않습니다."))
+    add(("p", f"군집이 맞지 않는 사례 2건. ① 대아: 대출 합계가 12~13억원뿐이라 억원 단위 반올림 때문에 비중이 거칩니다. 예를 들어 2024Q2의 HHI는 0.86입니다. {ar.cluster_name.mode().iloc[0]}에 배정되지만 유형의 대표로 보기 어렵습니다. LOF로 주변과 동떨어진 정도를 재어 고른 이상치 후보 {len(oc)}개 중 {len(ar)}개가 대아입니다. ② {o.bank}: {o.quarter}에 LOF 점수 {o.lof_score:.2f}로 가장 두드러졌습니다. {o.cluster_name}에 배정됐지만 BIS가 {o.bis:.1f}%로, 이 군집의 은행별 중앙값 {bis_med:.1f}%보다 {o.bis-bis_med:.0f}%p 높습니다. 총자산은 {int(o.assets):,}억원이라 규모와 일시적 변동도 함께 봐야 합니다. 이상치는 통계적으로 다르다는 뜻일 뿐 부실이나 감독상 문제를 뜻하지 않습니다."))
     add(("p", "결정자에게 세 가지를 제안하며, 가장 중요한 것은 첫째입니다."))
     add(("bullets", [
         f"한 분기의 유형만 보지 말고 최근 여러 분기의 최빈 유형으로 은행을 배정합니다. Train 기간에 {int(ts.banks_switching_in_train)}/{int(ts.n_banks)}곳이 군집을 한 번 이상 바꿨고, Valid 행의 {(1-ts.valid_same_as_train_modal)*100:.0f}%는 그 은행의 Train 최빈 군집과 다르게 배정됐습니다.",
@@ -147,12 +147,12 @@ def build_blocks():
         ["기업대출 중심형 Train 행·은행 수", "450행 / 52곳", "final_assignments.csv를 엑셀 필터(split=train, 기업대출 중심형)로 걸러 행 수를 세고, 은행 열의 중복을 제거해 은행 수 확인", "일치"],
         ["Train 행 수", "780행", "final_assignments.csv를 엑셀 필터(split=train)로 걸러 상태 표시줄의 레코드 수 확인", "일치"],
     ], [24, 14, 50, 12]))
-    add(("p", "표의 세 숫자는 계산기와 엑셀로 직접 다시 확인했고 모두 일치했습니다. 이와 별도로 AI가 파이썬의 다른 코드로 같은 값들을 다시 계산했고(verify/three_numbers.py, HHI와 고정이하여신비율의 Spearman 0.343 포함) 값이 같았습니다. 실루엣은 numpy로 다시 구현해 sklearn과 같은 값(Train 0.369304, Valid 0.368897)을 확인했습니다. 저장소를 새로 복사해 run_all.py를 다시 돌리면 결과 CSV 10개가 바이트 단위로 같고, Test 원본 파일을 지워도 개발 결과가 같았습니다(verify/v2_check.py)."))
-    add(("p", "AI가 틀렸거나 고친 사례: ① 최종 군집 이름을 가계담보와 가계신용이 서로 바뀌게 붙였다가, 프로필 표(가계신용 비중 0.36인 군집)와 대조하다 발견해 고쳤습니다. ② 재현성 검사에서 seed_stability.csv의 부동소수점 끝자리가 달라 바이트 비교가 깨졌고, 소수 6자리로 반올림해 고쳤습니다. ③ 포털의 다운로드 제한(자동등록방지)에 걸려 12개 파일이 저장되지 않아 직접 내려받았습니다."))
+    add(("p", "표의 세 숫자는 계산기와 엑셀로 직접 다시 확인했고 모두 일치했습니다. 이와 별도로 AI가 파이썬의 다른 코드(verify/three_numbers.py)로 같은 값들과 HHI·고정이하여신비율의 Spearman 0.343을 다시 계산했고 값이 같았습니다. 실루엣은 numpy로 다시 구현해 sklearn과 같은 값을 확인했습니다. Train은 0.369304, Valid는 0.368897입니다. 저장소를 새로 복사해 run_all.py를 다시 돌리면 결과 CSV 10개가 바이트 단위로 같고, Test 원본 파일을 지워도 개발 결과가 같았으며, 이는 verify/v2_check.py로 확인했습니다."))
+    add(("p", "AI가 틀렸거나 고친 사례: ① 최종 군집 이름을 가계담보와 가계신용이 서로 바뀌게 붙였다가, 가계신용 비중이 0.36인 군집을 보여 주는 프로필 표와 대조하다 발견해 고쳤습니다. ② 재현성 검사에서 seed_stability.csv의 부동소수점 끝자리가 달라 바이트 비교가 깨졌고, 소수 6자리로 반올림해 고쳤습니다. ③ 포털의 자동등록방지 다운로드 제한에 걸려 12개 파일이 저장되지 않아 직접 내려받았습니다."))
 
     add(("h1", "7. 회고 (직접)"))
     add(("p", "가장 힘들었던 것은 결과를 해석하는 일이었습니다. 실루엣, ARI, 상관 같은 숫자는 AI가 바로 계산해 주었지만, 그 숫자가 좋은 값인지 무엇을 말해 주는지는 따로 이해해야 했습니다. 실루엣은 변환 공간이 다르면 값을 비교할 수 없다는 점, p값이 작아도 효과크기는 작을 수 있다는 점처럼 용어를 알아야 읽히는 부분이 많았습니다."))
-    add(("p", f"가장 의외였던 것은 HHI와 건전성 지표의 관계입니다. 뚜렷한 상관이 없을 것이라 예상했는데 고정이하여신비율과는 약한 양의 상관(Spearman {rc.loc['npl','spearman_bank_mean']:+.2f})이 나왔습니다. 다만 총자산의 영향을 빼면 {rc.loc['npl','partial_spearman_control_size']:.2f}로 줄어서, 대출이 한쪽으로 쏠린 것이 부실의 원인이라고 말할 수는 없습니다."))
+    add(("p", f"가장 의외였던 것은 HHI와 건전성 지표의 관계입니다. 뚜렷한 상관이 없을 것이라 예상했는데 고정이하여신비율과는 Spearman {rc.loc['npl','spearman_bank_mean']:+.2f}의 약한 양의 상관이 나왔습니다. 다만 총자산의 영향을 빼면 {rc.loc['npl','partial_spearman_control_size']:.2f}로 줄어서, 대출이 한쪽으로 쏠린 것이 부실의 원인이라고 말할 수는 없습니다."))
     add(("p", "다른 예상도 모두 빗나갔습니다. 군집 수는 5개 이상, GMM이 가장 좋음, Test에서 실루엣이 떨어짐이라고 봤지만 실제로는 k=3이 가장 뚜렷했고 GMM이 가장 낮았으며 Test 실루엣은 오히려 조금 올랐습니다."))
     add(("p", "AI와 일하며 가장 크게 느낀 점은 AI가 낸 결과를 그대로 믿으면 안 된다는 것입니다. 군집 이름을 가계담보와 가계신용이 서로 바뀌게 붙인 것은 프로필 표와 대조하고서야 발견했고, 재현성 검사에서는 부동소수점 끝자리 차이로 결과 파일이 달라졌습니다. 둘 다 코드가 오류 없이 돌아가는 것만으로는 드러나지 않았습니다. AI가 낸 숫자 3개는 계산기와 엑셀로 직접 다시 확인해 모두 같았습니다."))
     add(("p", "다음에 비슷한 프로젝트를 한다면 용어부터 공부하고 시작하겠습니다. 모델과 통계 용어를 모른 채 결과를 받으면 AI가 쓴 설명을 그대로 옮기게 되기 때문입니다. 아직 모르는 것은 원비중과 CLR이 왜 이렇게 다른 군집을 만드는지, 약한 상관이 규모 말고 어떤 요인 때문인지입니다."))
