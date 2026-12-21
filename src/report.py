@@ -169,7 +169,7 @@ body { font-family: 'Malgun Gothic','AppleGothic','Pretendard',sans-serif; font-
 h1.title { font-size: 17pt; color:#1f3864; margin:0 0 4px 0; line-height:1.3; } p.sub { font-size: 9pt; margin:0 0 10px 0; color:#333; }
 h1 { font-size: 13pt; color:#1f3864; border-bottom: 1.2px solid #1f3864; margin: 18px 0 7px 0; padding-bottom:2px; page-break-after: avoid; line-height:1.4; }
 h2 { font-size: 11pt; color:#2f5496; margin: 12px 0 5px 0; page-break-after: avoid; }
-p { margin: 0 0 7px 0; text-align: left; orphans: 3; widows: 3; text-indent: 2em; } p.sub { text-indent: 0; } ul { margin: 0 0 8px 18px; padding:0; } li { margin: 0 0 3px 0; }
+p { margin: 0 0 7px 0; text-align: left; orphans: 3; widows: 3; text-indent: 1em; } p.sub { text-indent: 0; } ul { margin: 0 0 8px 18px; padding:0; } li { margin: 0 0 3px 0; }
 table { border-collapse: collapse; width:100%; margin: 6px 0 10px 0; font-size: 8.5pt; line-height:1.45; }
 th { background:#dce6f2; border:1px solid #a6a6a6; padding:3px 5px; text-align:center; } td { border:1px solid #a6a6a6; padding:3px 5px; vertical-align: top; }
 figure { margin: 8px 0 10px 0; text-align:center; page-break-inside: avoid; } figcaption { font-size: 8.5pt; line-height:1.5; color:#333; text-align:left; margin-top:3px; }
@@ -255,7 +255,7 @@ def render_docx(blocks, out_path: Path):
         elif k == "h2":
             hp = doc.add_paragraph(b[1], style="Heading 2"); hp.paragraph_format.space_before = Pt(8); hp.paragraph_format.space_after = Pt(3); hp.paragraph_format.keep_with_next = True
         elif k == "p":
-            pp = para(b[1]); pp.paragraph_format.first_line_indent = Pt(19)
+            pp = para(b[1]); pp.paragraph_format.first_line_indent = Pt(9.5)
         elif k == "note": para(b[1], size=9, bold=True, color="9C5700")
         elif k == "bullets":
             for x in b[1]: para("• " + x)
