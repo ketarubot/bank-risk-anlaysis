@@ -171,7 +171,7 @@ def build_blocks():
 # ---------------- HTML ----------------
 CSS = """
 @page { size: A4; margin: 18mm 18mm 20mm 18mm; }
-body { font-family: 'Malgun Gothic','AppleGothic','Pretendard',sans-serif; font-size: 9.5pt; line-height: 1.56; color:#111; word-break: keep-all; overflow-wrap: break-word; }
+body { font-family: 'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif; font-size: 9.5pt; line-height: 1.56; color:#111; word-break: keep-all; overflow-wrap: break-word; }
 h1.title { font-size: 17pt; color:#1f3864; margin:0 0 4px 0; line-height:1.3; } p.sub { font-size: 9pt; margin:0 0 10px 0; color:#333; }
 h1 { font-size: 13pt; color:#1f3864; border-bottom: 1.2px solid #1f3864; margin: 18px 0 7px 0; padding-bottom:2px; page-break-after: avoid; line-height:1.4; }
 h2 { font-size: 11pt; color:#2f5496; margin: 12px 0 5px 0; page-break-after: avoid; }
