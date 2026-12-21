@@ -43,7 +43,7 @@ def build_blocks():
     names = {str(k): v for k, v in ptr["name"].to_dict().items()}
     sc3 = sc[sc.k == 3].set_index("scaling"); sc5 = sc[sc.k == 5].set_index("scaling")
     algo_best = sb.loc[sb.groupby("algo")["valid_sil_raw"].idxmax()].set_index("algo")
-    corr = lambda m: f"{rc.loc[m,'spearman_bank_mean']:+.2f} (95% CI {rc.loc[m,'ci_low']:.2f}~{rc.loc[m,'ci_high']:.2f})"
+    corr = lambda m: f"{rc.loc[m,'spearman_bank_mean']:+.2f}, 95% CI {rc.loc[m,'ci_low']:.2f}~{rc.loc[m,'ci_high']:.2f}"
     k3 = ss[(ss.k == 3)].set_index("scaling")
     f25 = feat[feat.quarter == "2025Q4"]
     _ass = pd.read_csv(RES / "final_assignments.csv")
@@ -77,8 +77,8 @@ def build_blocks():
     add(("h1", "2. 데이터"))
     add(("table", ["항목", "값"], [
         ["출처 · 라이선스", "예금보험공사 '저축은행업권 주요 경영지표 현황'(공공데이터포털 15120292, 업무보고서 기반). 이용허락범위 제한 없음. 2026-12-21 다운로드. 원천은 사후 수정될 수 있고, 2026-06-30 파일은 포털에서 2026-10-26에 수정됐다는 안내가 있음"],
-        ["행 수 / 열 수", f"원본 파일 14개 x 79행. 합친 패널 1,106행(79곳 x 14분기), 분석 {len(feat):,}행(78곳). 열 11~12개(점포수는 2025Q3부터)"],
-        ["정답(양성) 비율", "해당 없음(군집은 정답이 없음)"],
+        ["행 수 / 열 수", f"원본 파일 14개 x 79행. 합친 패널 1,106행은 79곳 x 14분기이고, 분석 행은 {len(feat):,}개로 78곳입니다. 열은 11~12개이며 점포수는 2025Q3부터 있습니다"],
+        ["정답(양성) 비율", "해당 없음. 군집은 정답이 없음"],
         ["Train / Valid / Test", f"시간 순 분할. Train 2023Q1~2025Q2 {ntr}행, Valid 2025Q3~Q4 {nva}행, Test 2026Q1~Q2 {nte}행. 같은 은행이 모든 분기에 나오므로 행 무작위 분할은 누수가 되어 쓰지 않음"],
     ], [28, 72]))
     add(("p", f"주요 열: 기업·가계담보·가계신용·기타 대출 잔액(억원)에서 만든 비중 4개로 군집 입력입니다. 총자산(억원)과 연체율·고정이하여신비율·BIS 자기자본비율(%)은 군집 해석에만 썼습니다. 파생 열: 대출 비중은 각 유형을 네 유형 합으로 나눈 값입니다. 원본에 전체 대출 열이 없어 네 유형 합을 분모로 했고, 이 합은 총자산 대비 중앙값 {float(val['대출합계/총자산 중앙값'])*100:.0f}%, 최대 {float(val['대출합계/총자산 최대'])*100:.0f}%로 모든 은행·분기에서 100% 미만입니다. HHI는 네 비중의 제곱합이며 0.25에서 1 사이입니다."))
@@ -90,17 +90,17 @@ def build_blocks():
     add(("h1", "3. 기준선과 모델 비교 (스케일링·알고리즘)"))
     add(("p", "군집은 정답이 없어 '아무것도 안 함'과 '사람 규칙' 기준선 대신 스케일링 전후 비교와 알고리즘 비교를 합니다. 실루엣은 변환 공간이 다르면 값을 서로 비교할 수 없어, 모든 설정을 같은 공간(원비중 4개)으로 되돌려 잰 값(공통)과 각자의 공간에서 잰 값(자기 공간)을 같이 적습니다. 순위는 Valid 공통 실루엣 기준입니다."))
     rows = []
-    for kind, label in (("raw", "원비중"), ("std", "표준화"), ("clr", "로그비율(CLR)")):
+    for kind, label in (("raw", "원비중"), ("std", "표준화"), ("clr", "로그비율 CLR")):
         rows.append([label, f2(sc3.loc[kind, 'valid_sil_raw']), f2(sc3.loc[kind, 'valid_sil_own']), f2(sc5.loc[kind, 'valid_sil_raw']), f2(sc5.loc[kind, 'valid_sil_own']), str(int(sc5.loc[kind, 'min_cluster_train']))])
-    add(("table", ["스케일링 (K-Means)", "k=3 공통", "k=3 자기 공간", "k=5 공통", "k=5 자기 공간", "k=5 최소 군집(행)"], rows, [22, 14, 16, 14, 16, 18]))
+    add(("table", ["K-Means 스케일링", "k=3 공통", "k=3 자기 공간", "k=5 공통", "k=5 자기 공간", "k=5 최소 군집 행 수"], rows, [22, 14, 16, 14, 16, 18]))
     rows = []
     top = sb.head(5)
     for _, r in top.iterrows():
         rows.append([str(int(r["rank"])), f"{r.scaling} + {r.algo} k={int(r.k)}", f2(r.valid_sil_raw), f2(r.valid_sil_own), str(int(r.min_cluster_train)), f2(r.stability_ari, 2)])
     for a in ("gmm",):
         r = algo_best.loc[a]
-        rows.append([str(int(r["rank"])), f"{r.scaling} + {a} k={int(r.k)} (GMM 최고)", f2(r.valid_sil_raw), f2(r.valid_sil_own), str(int(r.min_cluster_train)), f2(r.stability_ari, 2)])
-    add(("table", ["순위", "설정 (63개 중)", "Valid 실루엣(공통)", "Valid 실루엣(자기 공간)", "최소 군집(행)", "재표본 ARI"], rows, [8, 34, 16, 18, 12, 12]))
+        rows.append([str(int(r["rank"])), f"{r.scaling} + {a} k={int(r.k)}, GMM 최고", f2(r.valid_sil_raw), f2(r.valid_sil_own), str(int(r.min_cluster_train)), f2(r.stability_ari, 2)])
+    add(("table", ["순위", "63개 중 설정", "Valid 공통 실루엣", "Valid 자기 공간 실루엣", "최소 군집 행 수", "재표본 ARI"], rows, [8, 34, 16, 18, 12, 12]))
     add(("p", f"예상은 실험 전에 ai_log.md에 적었습니다. ①(같은 k에서 표준화가 가장 높다)은 절반만 맞았습니다. 각자의 공간에서 잰 k=5 값은 표준화 {f2(sc5.loc['std','valid_sil_own'])}가 가장 높았지만, 같은 공간에서 잰 k=3 값은 원비중 {f2(sc3.loc['raw','valid_sil_raw'])}와 표준화 {f2(sc3.loc['std','valid_sil_raw'])}이 사실상 같았습니다. 비중은 이미 0~1 범위라 표준화 효과가 작았습니다. CLR(비중을 로그비율로 바꾼 값)은 자기 공간 실루엣이 {f2(sc3.loc['clr','valid_sil_own'])}로 높게 나오지만 원비중 공간에서는 {f2(sc3.loc['clr','valid_sil_raw'])}로 낮아, 비중 차이로 본 거리와는 다르게 군집이 갈렸습니다."))
     add(("p", f"②(GMM이 가장 높다)는 틀렸습니다. GMM 최고 {f2(algo_best.loc['gmm','valid_sil_raw'])}은 K-Means {f2(algo_best.loc['kmeans','valid_sil_raw'])}, Ward {f2(algo_best.loc['ward','valid_sil_raw'])}보다 크게 낮았습니다. 이유는 확인하지 못했습니다(검증 필요). 비중이 0이나 1 근처에 몰려 가우시안 가정에 맞지 않거나, 한 은행의 10분기가 만드는 작은 덩어리를 따로 잡으려 했을 수 있습니다."))
 
@@ -111,14 +111,14 @@ def build_blocks():
     rows = []
     for c in ("0", "1", "2"):
         a, v = ptr.loc[int(c)], pva.loc[int(c)]
-        rows.append([f"{names[c]}", f"{int(a.rows)} ({int(a.banks)}곳)", f"{a.mean_corp:.2f} / {a.mean_hh_secured:.2f} / {a.mean_hh_credit:.2f} / {a.mean_other:.2f}", f"{a.hhi_median:.2f} ({a.hhi_q1:.2f}~{a.hhi_q3:.2f})", f"{a.assets_median/10000:.1f}조", f"{int(v.rows)} / {int(tp.set_index('cluster').loc[int(c),'rows'])}"])
-    add(("table", ["군집 이름", "Train 행(은행)", "평균 비중: 기업/가계담보/가계신용/기타", "HHI 중앙값(사분위)", "총자산 중앙값", "Valid / Test 행"], rows, [15, 14, 31, 17, 11, 12]))
+        rows.append([f"{names[c]}", f"{int(a.rows)}행, {int(a.banks)}곳", f"{a.mean_corp:.2f} / {a.mean_hh_secured:.2f} / {a.mean_hh_credit:.2f} / {a.mean_other:.2f}", f"{a.hhi_median:.2f}, 사분위 {a.hhi_q1:.2f}~{a.hhi_q3:.2f}", f"{a.assets_median/10000:.1f}조", f"{int(v.rows)} / {int(tp.set_index('cluster').loc[int(c),'rows'])}"])
+    add(("table", ["군집 이름", "Train 행과 은행 수", "평균 비중: 기업/가계담보/가계신용/기타", "HHI 중앙값과 사분위", "총자산 중앙값", "Valid / Test 행"], rows, [15, 14, 31, 17, 11, 12]))
     add(("p", f"이름은 군집 중심을 본 뒤 붙였습니다. 기업대출 중심형은 기업 비중이 {ptr.loc[0,'mean_corp']:.2f}이고 HHI가 가장 높습니다. 가계신용 병행형은 가계신용이 {ptr.loc[1,'mean_hh_credit']:.2f}이며 총자산 중앙값이 약 {ptr.loc[1,'assets_median']/10000:.1f}조로 세 군집 중 가장 큽니다. 가계담보 병행형은 가계담보가 {ptr.loc[2,'mean_hh_secured']:.2f}입니다. 안정성은 은행 80% 재표본 ARI {f2(best.stability_ari,2)}이고, Valid 행의 {ts.valid_same_as_train_modal*100:.0f}%가 그 은행의 Train 최빈 군집과 같습니다."))
     rows = []
-    for m, lab in (("overdue", "연체율(%)"), ("npl", "고정이하여신비율(%)"), ("bis", "BIS 자기자본비율(%)")):
+    for m, lab in (("overdue", "연체율 %"), ("npl", "고정이하여신비율 %"), ("bis", "BIS 자기자본비율 %")):
         r = rt.loc[m]
-        rows.append([lab, f"{r.median_c0:.2f}", f"{r.median_c1:.2f}", f"{r.median_c2:.2f}", f"{r.kruskal_H:.2f} (p={r.p_value:.3f}, ε²={r.epsilon_sq:.2f})", corr(m)])
-    add(("table", [f"건전성 지표(은행별 중앙값, n={int(rt.loc['bis','n_banks_c0']+rt.loc['bis','n_banks_c1']+rt.loc['bis','n_banks_c2'])})", f"{names['0']}({int(rt.loc['bis','n_banks_c0'])}곳)", f"{names['1']}({int(rt.loc['bis','n_banks_c1'])}곳)", f"{names['2']}({int(rt.loc['bis','n_banks_c2'])}곳)", "군집 간 Kruskal-Wallis", "HHI와의 Spearman"], rows, [22, 13, 13, 13, 22, 17]))
+        rows.append([lab, f"{r.median_c0:.2f}", f"{r.median_c1:.2f}", f"{r.median_c2:.2f}", f"{r.kruskal_H:.2f}, p={r.p_value:.3f}, ε²={r.epsilon_sq:.2f}", corr(m)])
+    add(("table", [f"건전성 지표, 은행별 중앙값, n={int(rt.loc['bis','n_banks_c0']+rt.loc['bis','n_banks_c1']+rt.loc['bis','n_banks_c2'])}", f"{names['0']} {int(rt.loc['bis','n_banks_c0'])}곳", f"{names['1']} {int(rt.loc['bis','n_banks_c1'])}곳", f"{names['2']} {int(rt.loc['bis','n_banks_c2'])}곳", "군집 간 Kruskal-Wallis", "HHI와의 Spearman"], rows, [22, 13, 13, 13, 22, 17]))
     add(("p", f"위험 특성(탐색): 군집 간 차이를 보는 Kruskal-Wallis 검정에서 BIS만 p={rt.loc['bis','p_value']:.3f}이고 연체율은 p={rt.loc['overdue','p_value']:.3f}, 고정이하여신비율은 p={rt.loc['npl','p_value']:.3f}입니다. 효과크기 ε²는 군집 간 차이의 크기를 뜻하며 {rt.epsilon_sq.min():.2f}~{rt.epsilon_sq.max():.2f}로 작습니다. HHI와 고정이하여신비율, 연체율은 약한 양의 상관이고, 총자산의 영향을 뺀 편상관은 각각 {rc.loc['npl','partial_spearman_control_size']:.2f}, {rc.loc['overdue','partial_spearman_control_size']:.2f}로 줄어듭니다. 같은 은행이 분기마다 반복되므로 78곳의 은행별 중앙값과 은행 단위 부트스트랩 신뢰구간을 썼고, 부트스트랩은 은행을 다시 뽑는 일을 반복해 흔들림을 재는 방법입니다. 또한, 세 지표를 함께 봤으므로 p값은 참고용입니다. 상관은 인과가 아니며, HHI가 높다는 이유로 위험 기관이라고 하지 않습니다."))
 
     add(("h1", "5. 해석과 제안 (직접)"))
@@ -137,15 +137,15 @@ def build_blocks():
 
     add(("h1", "6. AI 활용과 검증"))
     add(("table", ["단계", "AI에게 맡긴 것", "내가 직접 한 것"], [
-        ["전처리", "분기별 CSV 병합 코드, 열 이름 매핑, 비중·HHI 계산, 검증 리포트", "결정자 선택, 대원 제외·대아 포함 같은 데이터 판단 확인, 누수 규칙(CLAUDE.md) 승인"],
-        ["모델 비교", "63개 설정 학습·평가 코드와 순위표 기록, 그래프", "실험 전 예상 4+1개 입력, 최종 모델(표준화 K-Means k=3) 선택, Test는 한 번만 쓰도록 결정"],
-        ["보고서", "1·5·7장 초안 작성, 표 숫자 생성 코드, PDF 변환", "직접 쓰는 절(1·5·7장)의 방향 결정(비싼 실수, 목표 기준, 핵심 제안, 회고 방향을 질문에 답해 선택)"],
+        ["전처리", "분기별 CSV 병합 코드, 열 이름 매핑, 비중·HHI 계산, 검증 리포트", "결정자 선택, 대원 제외·대아 포함 같은 데이터 판단 확인, CLAUDE.md의 누수 규칙 승인"],
+        ["모델 비교", "63개 설정 학습·평가 코드와 순위표 기록, 그래프", "실험 전 예상 4+1개 입력, 최종 모델 선택(표준화 K-Means k=3), Test는 한 번만 쓰도록 결정"],
+        ["보고서", "1·5·7장 초안 작성, 표 숫자 생성 코드, PDF 변환", "직접 쓰는 1·5·7장의 방향을 질문에 답해 결정: 비싼 실수, 목표 기준, 핵심 제안, 회고 방향"],
     ], [14, 44, 42]))
     add(("h2", "검증한 숫자 3개"))
     add(("table", ["숫자", "AI가 낸 값", "확인 방법", "일치 여부"], [
-        ["SBI 2025Q4 HHI", "0.461992", "원본 CSV 대출 40,763·4,210·60,809·2,148(합 107,930)에서 금액 제곱의 합 ÷ 합계의 제곱을 계산기로 직접 계산", "일치"],
-        ["기업대출 중심형 Train 행·은행 수", "450행 / 52곳", "final_assignments.csv를 엑셀 필터(split=train, 기업대출 중심형)로 걸러 행 수를 세고, 은행 열의 중복을 제거해 은행 수 확인", "일치"],
-        ["Train 행 수", "780행", "final_assignments.csv를 엑셀 필터(split=train)로 걸러 상태 표시줄의 레코드 수 확인", "일치"],
+        ["SBI 2025Q4 HHI", "0.461992", "원본 CSV 대출 40,763·4,210·60,809·2,148, 합 107,930에서 금액 제곱의 합 ÷ 합계의 제곱을 계산기로 직접 계산", "일치"],
+        ["기업대출 중심형 Train 행·은행 수", "450행 / 52곳", "final_assignments.csv를 split=train과 기업대출 중심형 엑셀 필터로 걸러 행 수를 세고, 은행 열의 중복을 제거해 은행 수 확인", "일치"],
+        ["Train 행 수", "780행", "final_assignments.csv를 split=train 엑셀 필터로 걸러 상태 표시줄의 레코드 수 확인", "일치"],
     ], [24, 14, 50, 12]))
     add(("p", "표의 세 숫자는 계산기와 엑셀로 직접 다시 확인했고 모두 일치했습니다. 이와 별도로 AI가 파이썬의 다른 코드(verify/three_numbers.py)로 같은 값들과 HHI·고정이하여신비율의 Spearman 0.343을 다시 계산했고 값이 같았습니다. 실루엣은 numpy로 다시 구현해 sklearn과 같은 값을 확인했습니다. Train은 0.369304, Valid는 0.368897입니다. 저장소를 새로 복사해 run_all.py를 다시 돌리면 결과 CSV 10개가 바이트 단위로 같고, Test 원본 파일을 지워도 개발 결과가 같았으며, 이는 verify/v2_check.py로 확인했습니다."))
     add(("p", "AI가 틀렸거나 고친 사례: ① 최종 군집 이름을 가계담보와 가계신용이 서로 바뀌게 붙였다가, 가계신용 비중이 0.36인 군집을 보여 주는 프로필 표와 대조하다 발견해 고쳤습니다. ② 재현성 검사에서 seed_stability.csv의 부동소수점 끝자리가 달라 바이트 비교가 깨졌고, 소수 6자리로 반올림해 고쳤습니다. ③ 포털의 자동등록방지 다운로드 제한에 걸려 12개 파일이 저장되지 않아 직접 내려받았습니다."))
@@ -161,7 +161,7 @@ def build_blocks():
     add(("bullets", [
         "예금보험공사, 저축은행업권 주요 경영지표 현황(2023Q1~2026Q2), 공공데이터포털 https://www.data.go.kr/data/15120292/fileData.do (2026-12-21 다운로드)",
         "scikit-learn 1.10.0 (KMeans, AgglomerativeClustering, GaussianMixture, silhouette_score, LocalOutlierFactor), pandas 3.1.2, SciPy 1.18.1, matplotlib 3.11.2 문서",
-        "AI 도구: Claude Code (모델 Claude Sonnet 5.5), 사용일 2026-12-21",
+        "AI 도구: Claude Code, 모델 Claude Sonnet 5.5, 사용일 2026-12-21",
     ]))
     add(("h1", "부록"))
     add(("p", "ai_log.md 전문, CLAUDE.md, 실행 환경(Python 3.12.10, requirements.txt), 재현 방법은 report/appendix.pdf와 저장소에 있습니다. 재현 명령: `uv venv --python 3.12 && uv pip install -r requirements.txt && python run_all.py && python run_test.py`(run_test.py는 결과 잠금 파일이 있으면 실행되지 않음, README 참고)."))
