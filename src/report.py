@@ -46,6 +46,11 @@ def build_blocks():
     corr = lambda m: f"{rc.loc[m,'spearman_bank_mean']:+.2f} (95% CI {rc.loc[m,'ci_low']:.2f}~{rc.loc[m,'ci_high']:.2f})"
     k3 = ss[(ss.k == 3)].set_index("scaling")
     f25 = feat[feat.quarter == "2025Q4"]
+    _ass = pd.read_csv(RES / "final_assignments.csv")
+    _modal = _ass[_ass.split == "train"].groupby("bank")["cluster"].agg(lambda x: x.mode().iloc[0])
+    _dev = _ass[["bank", "quarter"]].merge(feat[["bank", "quarter", "assets"]], on=["bank", "quarter"])
+    _med = _dev.groupby("bank")["assets"].median()
+    ex = {c: [f"{b}({_med[b]/10000:.1f}조)" for b in _med[_modal[_modal == c].index].sort_values(ascending=False).index[:3]] for c in (0, 1, 2)}
     corp_med = f25.share_corp.median()
     inv = {v: int(k) for k, v in names.items()}
     B = []
@@ -117,7 +122,7 @@ def build_blocks():
     add(("p", f"위험 특성(탐색): 군집 간 차이를 보는 Kruskal-Wallis 검정에서 BIS만 p={rt.loc['bis','p_value']:.3f}이고 연체율은 p={rt.loc['overdue','p_value']:.3f}, 고정이하여신비율은 p={rt.loc['npl','p_value']:.3f}입니다. 효과크기(ε², 차이의 크기)는 {rt.epsilon_sq.min():.2f}~{rt.epsilon_sq.max():.2f}로 작습니다. HHI와 고정이하여신비율, 연체율은 약한 양의 상관이고, 총자산의 영향을 뺀 상관(편상관)은 각각 {rc.loc['npl','partial_spearman_control_size']:.2f}, {rc.loc['overdue','partial_spearman_control_size']:.2f}로 줄어듭니다. 같은 은행이 분기마다 반복되므로 은행별 중앙값(n=78)과 은행 단위 부트스트랩(은행을 다시 뽑는 일을 반복해 흔들림을 재는 방법) 신뢰구간을 썼고, 세 지표를 함께 봤으므로 p값은 참고용입니다. 상관은 인과가 아니며, HHI가 높다는 이유로 위험 기관이라고 하지 않습니다."))
 
     add(("h1", "5. 해석과 제안 (직접)"))
-    add(("p", f"모델이 본 것: 군집은 대출 비중 4개만으로 만들었습니다. 기업대출이 {ptr.loc[0,'mean_corp']:.2f}를 차지하는 군집과, 기업대출이 절반 안팎이고 가계신용({ptr.loc[1,'mean_hh_credit']:.2f}) 또는 가계담보({ptr.loc[2,'mean_hh_secured']:.2f})가 두 번째로 큰 두 군집으로 나뉩니다. 기업 중심과 가계 중심을 나누는 감독 현장의 직관과 같은 방향입니다. 사람 규칙 기준선은 따로 두지 않았습니다."))
+    add(("p", f"모델이 본 것: 군집은 대출 비중 4개만으로 만들었습니다. 기업대출 중심형은 기업대출이 평균 {ptr.loc[0,'mean_corp']:.2f}를 차지하고, 총자산이 큰 은행으로는 {', '.join(ex[0])}가 있습니다. 가계신용 병행형은 기업대출이 절반 안팎이고 가계신용이 {ptr.loc[1,'mean_hh_credit']:.2f}으로 두 번째이며, 총자산이 큰 은행으로는 {', '.join(ex[1])}가 있습니다. 가계담보 병행형은 기업대출이 비슷하게 절반 안팎이고 가계담보가 {ptr.loc[2,'mean_hh_secured']:.2f}으로 두 번째이며, 총자산이 큰 은행으로는 {', '.join(ex[2])}가 있습니다(괄호는 Train·Valid 기간의 총자산 중앙값). 기업 중심과 가계 중심을 나누는 감독 현장의 직관과 같은 방향입니다. 사람 규칙 기준선은 따로 두지 않았습니다."))
     o = oc.iloc[0]
     ar = oc[oc.bank == "대아"]
     bis_med = rt.loc["bis", f"median_c{inv[o.cluster_name]}"]
@@ -128,7 +133,7 @@ def build_blocks():
         "연체율과 고정이하여신비율은 전체 평균이 아니라 이 세 유형 안의 분포로 비교합니다. 유형별 중앙값이 최대 1.5%p 안팎으로 다르므로 기준 집단에 따라 해석이 달라집니다.",
         "기업대출 중심형처럼 HHI가 높은 은행은 고정이하여신비율이 약하게 높은 경향이 있어 지표를 점검할 때 함께 봅니다.",
     ]))
-    add(("p", "한계: 14분기(Test는 2분기)로 짧고, 원본에 전체 대출·차주·담보 정보가 없어 다른 요인을 통제하지 못합니다. 상관은 인과가 아니고 미래 부실 예측도 아닙니다. 더 해보고 싶은 것은 로그비율 변환을 쓴 군집의 해석과 분기별 유형 이동 경로 분석입니다."))
+    add(("p", "한계: 가장 큰 한계는 기간이 짧다는 것입니다. 자료가 14분기(3년 6개월)뿐이고 Test는 2분기라서 군집이 장기적으로 유지되는지, 경기가 바뀔 때 어떻게 달라지는지 말할 수 없습니다. 원본에 전체 대출·차주·담보 정보가 없어 다른 요인을 통제하지 못한다는 점, 상관이 인과가 아니고 미래 부실 예측도 아니라는 점도 한계입니다. 더 해보고 싶은 것은 로그비율 변환을 쓴 군집의 해석과 분기별 유형 이동 경로 분석입니다."))
 
     add(("h1", "6. AI 활용과 검증"))
     add(("table", ["단계", "AI에게 맡긴 것", "내가 직접 한 것"], [
