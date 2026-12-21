@@ -124,7 +124,13 @@ def build_blocks():
     ar = oc[oc.bank == "대아"]
     bis_med = rt.loc["bis", f"median_c{inv[o.cluster_name]}"]
     add(("p", f"군집이 맞지 않는 사례 2건. ① 대아: 대출 합계가 12~13억원뿐이라 억원 단위 반올림 때문에 비중이 거칩니다(예: 2024Q2 HHI 0.86). {ar.cluster_name.mode().iloc[0]}에 배정되지만 유형의 대표로 보기 어렵습니다. 이상치 후보 {len(oc)}개 중 {len(ar)}개가 대아입니다. ② {o.bank}: {o.quarter}에 LOF 점수 {o.lof_score:.2f}로 가장 두드러졌습니다. {o.cluster_name}에 배정됐지만 BIS가 {o.bis:.1f}%로, 이 군집의 은행별 중앙값 {bis_med:.1f}%보다 {o.bis-bis_med:.0f}%p 높습니다. 총자산은 {int(o.assets):,}억원이라 규모와 일시적 변동도 함께 봐야 합니다. 이상치는 통계적으로 다르다는 뜻일 뿐 부실이나 감독상 문제를 뜻하지 않습니다."))
-    add(("p", "결정자에게: ① 연체율과 고정이하여신비율은 전체 평균이 아니라 이 세 유형 안의 분포로 비교합니다. 유형별 중앙값이 최대 1.5%p 안팎으로 다르므로 기준 집단에 따라 해석이 달라집니다. ② 분기마다 약 10%의 행이 다른 유형으로 배정되므로, 한 분기의 유형만 보지 말고 최근 여러 분기의 최빈 유형을 씁니다. ③ 기업대출 중심형처럼 HHI가 높은 은행은 고정이하여신비율이 약하게 높은 경향이 있어 지표를 점검할 때 함께 봅니다. 한계: 14분기(Test는 2분기)로 짧고, 원본에 전체 대출·차주·담보 정보가 없어 다른 요인을 통제하지 못합니다. 상관은 인과가 아니고 미래 부실 예측도 아닙니다. 더 해보고 싶은 것: 로그비율 변환을 쓴 군집의 해석, 분기별 유형 이동 경로 분석."))
+    add(("p", "결정자에게 세 가지를 제안합니다."))
+    add(("bullets", [
+        "연체율과 고정이하여신비율은 전체 평균이 아니라 이 세 유형 안의 분포로 비교합니다. 유형별 중앙값이 최대 1.5%p 안팎으로 다르므로 기준 집단에 따라 해석이 달라집니다.",
+        "분기마다 약 10%의 행이 다른 유형으로 배정되므로, 한 분기의 유형만 보지 말고 최근 여러 분기의 최빈 유형을 씁니다.",
+        "기업대출 중심형처럼 HHI가 높은 은행은 고정이하여신비율이 약하게 높은 경향이 있어 지표를 점검할 때 함께 봅니다.",
+    ]))
+    add(("p", "한계: 14분기(Test는 2분기)로 짧고, 원본에 전체 대출·차주·담보 정보가 없어 다른 요인을 통제하지 못합니다. 상관은 인과가 아니고 미래 부실 예측도 아닙니다. 더 해보고 싶은 것은 로그비율 변환을 쓴 군집의 해석과 분기별 유형 이동 경로 분석입니다."))
 
     add(("h1", "6. AI 활용과 검증"))
     add(("table", ["단계", "AI에게 맡긴 것", "내가 직접 한 것"], [
@@ -158,16 +164,16 @@ def build_blocks():
 
 # ---------------- HTML ----------------
 CSS = """
-@page { size: A4; margin: 17mm 18mm; }
-body { font-family: 'Malgun Gothic','AppleGothic','Pretendard',sans-serif; font-size: 9.5pt; line-height: 1.5; color:#111; }
-h1.title { font-size: 17pt; color:#1f3864; margin:0 0 3px 0; } p.sub { font-size: 9pt; margin:0 0 6px 0; color:#333; }
-h1 { font-size: 13pt; color:#1f3864; border-bottom: 1.2px solid #1f3864; margin: 9px 0 4px 0; padding-bottom:1px; }
-h2 { font-size: 11pt; color:#2f5496; margin: 6px 0 3px 0; }
-p { margin: 2px 0 4px 0; text-align: justify; } ul { margin: 2px 0 4px 16px; padding:0; } li { margin: 1px 0; }
-table { border-collapse: collapse; width:100%; margin: 3px 0 5px 0; font-size: 8.5pt; }
-th { background:#dce6f2; border:1px solid #a6a6a6; padding:2px 4px; } td { border:1px solid #a6a6a6; padding:2px 4px; vertical-align: top; }
-figure { margin: 3px 0 5px 0; text-align:center; page-break-inside: avoid; } figcaption { font-size: 8.5pt; color:#333; text-align:left; margin-top:1px; }
-.note { background:#fff3cd; border:1px solid #e0c36a; padding:2px 6px; font-size:8.5pt; margin:2px 0; } img { max-width:100%; }
+@page { size: A4; margin: 18mm 18mm 20mm 18mm; }
+body { font-family: 'Malgun Gothic','AppleGothic','Pretendard',sans-serif; font-size: 9.5pt; line-height: 1.62; color:#111; word-break: keep-all; overflow-wrap: break-word; }
+h1.title { font-size: 17pt; color:#1f3864; margin:0 0 4px 0; line-height:1.3; } p.sub { font-size: 9pt; margin:0 0 10px 0; color:#333; }
+h1 { font-size: 13pt; color:#1f3864; border-bottom: 1.2px solid #1f3864; margin: 18px 0 7px 0; padding-bottom:2px; page-break-after: avoid; line-height:1.4; }
+h2 { font-size: 11pt; color:#2f5496; margin: 12px 0 5px 0; page-break-after: avoid; }
+p { margin: 0 0 7px 0; text-align: left; orphans: 3; widows: 3; } ul { margin: 0 0 8px 18px; padding:0; } li { margin: 0 0 3px 0; }
+table { border-collapse: collapse; width:100%; margin: 6px 0 10px 0; font-size: 8.5pt; line-height:1.45; }
+th { background:#dce6f2; border:1px solid #a6a6a6; padding:3px 5px; text-align:center; } td { border:1px solid #a6a6a6; padding:3px 5px; vertical-align: top; }
+figure { margin: 8px 0 10px 0; text-align:center; page-break-inside: avoid; } figcaption { font-size: 8.5pt; line-height:1.5; color:#333; text-align:left; margin-top:3px; }
+.note { background:#fff3cd; border:1px solid #e0c36a; padding:3px 7px; font-size:8.5pt; margin:0 0 7px 0; } img { max-width:100%; }
 table, tr { page-break-inside: avoid; }
 """
 
@@ -232,6 +238,8 @@ def render_docx(blocks, out_path: Path):
     def para(text, style="normal", size=9.5, bold=None, color=None):
         p = doc.add_paragraph(style=style)
         style_run(p.add_run(text), size, bold, color)
+        if style == "normal":
+            p.paragraph_format.space_after = Pt(5); p.paragraph_format.line_spacing = 1.25
         return p
 
     def shade(cell, fill):
@@ -242,8 +250,10 @@ def render_docx(blocks, out_path: Path):
         k = b[0]
         if k == "title": doc.add_paragraph(b[1], style="Title")
         elif k == "sub": para(b[1], "Title", 10.5)
-        elif k == "h1": doc.add_paragraph(b[1], style="Heading 1")
-        elif k == "h2": doc.add_paragraph(b[1], style="Heading 2")
+        elif k == "h1":
+            hp = doc.add_paragraph(b[1], style="Heading 1"); hp.paragraph_format.space_before = Pt(12); hp.paragraph_format.space_after = Pt(4); hp.paragraph_format.keep_with_next = True
+        elif k == "h2":
+            hp = doc.add_paragraph(b[1], style="Heading 2"); hp.paragraph_format.space_before = Pt(8); hp.paragraph_format.space_after = Pt(3); hp.paragraph_format.keep_with_next = True
         elif k == "p": para(b[1])
         elif k == "note": para(b[1], size=9, bold=True, color="9C5700")
         elif k == "bullets":
